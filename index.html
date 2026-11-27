@@ -3,31 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Discover local shops and services in Sivaganga.">
 <title>NAMMA OORU | Your Local Guide</title>
+
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;font-family:Arial,sans-serif;background:#faf8f3;color:#303b32}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#fff}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;background:white;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px #00000008}
 .logo{font-size:25px;font-weight:bold;color:#42634b}
-nav a{margin-left:18px;text-decoration:none;color:#405447}
+nav a{margin-left:18px;text-decoration:none;color:#405447;font-weight:600}
 .hero{text-align:center;padding:75px 20px;background:#e8efe5}
-.hero h1{font-size:42px;margin:10px}
+.hero h1{font-size:42px;margin:12px}
 .hero p{color:#66766a}
 .search{max-width:550px;margin:25px auto;display:flex;gap:8px}
-input{flex:1;min-width:0;padding:15px;border:1px solid #ccd5ca;border-radius:10px}
-button{border:0;border-radius:10px;padding:14px 20px;background:#42634b;color:white;cursor:pointer}
+input{flex:1;min-width:0;padding:15px;border:1px solid #ccd5ca;border-radius:10px;font-size:15px}
+button{border:0;border-radius:10px;padding:14px 20px;background:#42634b;color:white;cursor:pointer;font-size:15px}
+button:hover{background:#304a37}
 section{padding:40px 7%}
 h2{text-align:center}
-.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:15px;margin-top:25px}
-.category{background:white;padding:25px 10px;border-radius:15px;text-align:center;box-shadow:0 3px 15px #00000008}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px;margin-top:25px}
+.category{background:white;padding:25px 10px;border-radius:15px;text-align:center;box-shadow:0 3px 15px #00000008;cursor:pointer;transition:.2s}
+.category:hover{transform:translateY(-4px)}
 .category span{font-size:30px}
 .category h3{font-size:15px}
+#message{text-align:center;color:#42634b;font-weight:bold;margin-top:25px}
 .info{background:#e8efe5;text-align:center;padding:35px 15px;border-radius:16px}
 footer{text-align:center;background:#304a37;color:white;padding:25px;margin-top:40px}
-@media(max-width:600px){header{padding:18px 5%}nav a{margin-left:8px;font-size:12px}.hero h1{font-size:32px}.search{flex-wrap:wrap}.search button{width:100%}}
+.empty{text-align:center;padding:25px;color:#9b554b}
+@media(max-width:600px){
+header{padding:18px 5%;flex-wrap:wrap;gap:12px}
+nav a{margin-left:8px;font-size:12px}
+.hero h1{font-size:32px}
+.search{flex-wrap:wrap}
+.search button{width:100%}
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">🌿 NAMMA OORU</div>
 <nav>
@@ -41,17 +56,21 @@ footer{text-align:center;background:#304a37;color:white;padding:25px;margin-top:
 <p>YOUR TOWN. YOUR SHOPS. YOUR PEOPLE.</p>
 <h1>Discover Your Ooru ❤️</h1>
 <p>Find local shops and services around you.</p>
+
 <div class="search">
-<input id="search" placeholder="Search food, tailoring, shops...">
+<input id="search" type="search" placeholder="Search food, tailoring, shops...">
 <button onclick="searchShops()">Search</button>
 </div>
+
 <p>📍 Currently exploring Sivaganga, Tamil Nadu</p>
 </div>
 
 <section id="categories">
 <h2>Explore Categories</h2>
 <p style="text-align:center;color:#788477">Everything you need, close to home.</p>
+
 <div class="categories" id="categoryList">
+
 <div class="category"><span>🍛</span><h3>Food & Restaurants</h3></div>
 <div class="category"><span>🧵</span><h3>Tailoring</h3></div>
 <div class="category"><span>💇</span><h3>Beauty & Parlour</h3></div>
@@ -62,15 +81,17 @@ footer{text-align:center;background:#304a37;color:white;padding:25px;margin-top:
 <div class="category"><span>📚</span><h3>Education</h3></div>
 <div class="category"><span>🔧</span><h3>Home Services</h3></div>
 <div class="category"><span>📸</span><h3>Other Services</h3></div>
+
 </div>
-<p id="message" style="text-align:center;color:#66766a"></p>
+
+<p id="message"></p>
 </section>
 
 <section id="about">
 <div class="info">
 <h2>Own a Local Business?</h2>
 <p>Bring your shop to NAMMA OORU and help your town discover you.</p>
-<button onclick="alert('Shop registration will be available soon!')">Register Your Shop</button>
+<button onclick="registerShop()">Register Your Shop</button>
 </div>
 </section>
 
@@ -82,17 +103,52 @@ footer{text-align:center;background:#304a37;color:white;padding:25px;margin-top:
 
 <script>
 function searchShops(){
-const q=document.getElementById('search').value.toLowerCase();
-const cards=document.querySelectorAll('.category');
+
+const input=document.getElementById("search");
+const query=input.value.trim().toLowerCase();
+const cards=document.querySelectorAll(".category");
+const message=document.getElementById("message");
+
 let count=0;
+
 cards.forEach(card=>{
-const match=card.innerText.toLowerCase().includes(q);
-card.style.display=match?'block':'none';
-if(match)count++;
+
+const name=card.innerText.toLowerCase();
+const match=query==="" || name.includes(query);
+
+card.style.display=match?"block":"none";
+
+if(match) count++;
+
 });
-document.getElementById('message').textContent=
-q?(count?count+' categories found':'No matching categories found'):'Showing all categories';
+
+if(query===""){
+message.textContent="Showing all categories";
 }
+else if(count>0){
+message.textContent=count+" categories found";
+}
+else{
+message.textContent="No matching categories found";
+}
+
+document.getElementById("categories").scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+document.getElementById("search").addEventListener("keydown",function(event){
+if(event.key==="Enter"){
+searchShops();
+}
+});
+
+function registerShop(){
+alert("Shop registration will be available soon!");
+}
+
 </script>
+
 </body>
 </html>
